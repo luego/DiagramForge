@@ -2,8 +2,17 @@
   import { pan, screenToWorld, zoomAt, type Point, type Viewport } from '../../engine/viewport'
   import { corners, moveShape, resizeShape, type Corner, type Shape } from '../../engine/shapes'
   import ShapeGraphic from '../shapes/ShapeGraphic.svelte'
+  import ConnectorLayer from '../connectors/ConnectorLayer.svelte'
+  import Ports from '../connectors/Ports.svelte'
+  import type { Connector, Port } from '../../engine/connectors'
 
-  let { view = $bindable(), grid, shapes, selected, select, update, editText, hand }: {
+  let { view = $bindable(), grid, shapes, selected, select, update, editText, hand,
+    connectors, selectedId, connecting, source, choosePort }: {
+    connectors: Connector[]
+    selectedId: string | null
+    connecting: boolean
+    source: Port | null
+    choosePort: (port: Port) => void
     view: Viewport
     grid: boolean
     shapes: Shape[]
@@ -108,8 +117,10 @@
         <path d="M-6 0H6M0 -6V6" transform="scale({1 / view.zoom})"
           stroke="#655bd8" stroke-width="1.5" />
       {/if}
+      <ConnectorLayer {shapes} {connectors} {selectedId} zoom={view.zoom} interactive={!hand && !connecting} {select} />
       {#each shapes as shape (shape.id)}
-        <g data-shape={shape.kind} class:cursor-move={!hand} role="button" tabindex="0"
+        <g data-shape={shape.kind} class:cursor-move={!hand} role="button" tabindex={connecting ? -1 : 0}
+          pointer-events={connecting ? 'none' : 'auto'}
           aria-label={shape.text || shape.kind} aria-pressed={selected?.id === shape.id}
           onkeydown={event => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -122,7 +133,9 @@
           <ShapeGraphic {shape} />
         </g>
       {/each}
-      {#if selected && !hand}
+      {#if connecting}
+        <Ports {shapes} zoom={view.zoom} {source} choose={choosePort} />
+      {:else if selected && !hand}
         {@const size = Math.min(10 / view.zoom, selected.width / 3, selected.height / 3)}
         <g transform="translate({selected.x} {selected.y})" stroke="#4f46e5" stroke-width={1.5 / view.zoom}>
           <rect width={selected.width} height={selected.height} fill="none" pointer-events="none" />

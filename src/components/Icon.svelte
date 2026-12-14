@@ -1,5 +1,6 @@
 <script module lang="ts">
   const paths = {
+    trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
     panel: 'M3 4h18v16H3z M10 4v16',
     plus: 'M5 12h14M12 5v14',
     minus: 'M5 12h14',

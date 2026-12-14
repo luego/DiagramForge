@@ -29,9 +29,16 @@ the shell without console errors. Linux has not been tested.
 - [x] Test serialization, resize limits and editing at different zoom levels.
 - [x] Verify types, production build, 21 Vitest tests and 8 Chromium tests on Windows.
 
+## H3 — Connectors
+
+- [x] Connect ports on distinct shapes with straight or orthogonal arrows.
+- [x] Recompute endpoints after movement and resizing.
+- [x] Select, reroute and delete individual connectors.
+- [x] Remove incident connectors when deleting a shape.
+- [x] Verify types, production build, 28 Vitest tests and 10 Chromium tests on Windows.
+
 ## Pending explicit instruction
 
-- [ ] H3 — Connectors
 - [ ] H4 — Editing operations
 - [ ] H5 — Multiple diagrams and local persistence
 - [ ] H6 — Import and export

@@ -3,7 +3,7 @@
 DiagramForge is an offline-first browser editor project for architecture diagrams,
 flowcharts and process maps.
 
-**H2 supports editing individual shapes on an interactive SVG canvas.**
+**H3 supports shapes and directed connectors on an interactive SVG canvas.**
 Choose a rectangle, rounded rectangle, ellipse, diamond or text label in
 the left toolbox. The new shape appears near the center of the view.
 
@@ -20,8 +20,19 @@ below the canvas and in View zoom around the center from 10% to 800%.
 Reset view returns to the origin at 100% and preserves grid visibility.
 Toggle the dot grid from the controls or the Properties panel.
 
-Shapes and viewport state last until reload. Connectors, deletion, undo,
-document management, saving and exporting are unavailable at this stage.
+## Connect shapes
+
+1. Place two shapes apart. Choose Connector in the left toolbox.
+2. Choose Straight or Orthogonal in the top toolbar.
+3. Click a port on the source shape and then a port on the destination.
+   The arrow points to the second port and follows both shapes as they change.
+
+Click a line to change its route or use the trash button to delete it.
+Deleting a shape also removes its incoming and outgoing arrows. Orthogonal
+lines use horizontal and vertical segments and may cross shapes.
+
+Changes last until reload. Undo, document management, saving and exporting
+are unavailable at this stage.
 
 ## Run locally
 

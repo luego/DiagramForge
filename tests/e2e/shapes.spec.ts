@@ -1,15 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { drag } from './drag'
 
-async function drag(page: Page, element: Locator, dx: number, dy: number) {
-  const box = await element.boundingBox()
-  if (!box) throw new Error('Expected a visible drag target')
-  const x = box.x + box.width / 2
-  const y = box.y + box.height / 2
-  await page.mouse.move(x, y)
-  await page.mouse.down()
-  await page.mouse.move(x + dx, y + dy, { steps: 5 })
-  await page.mouse.up()
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')

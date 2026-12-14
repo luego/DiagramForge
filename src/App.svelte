@@ -7,12 +7,17 @@
 
   import ShapeProperties from './features/shapes/ShapeProperties.svelte'
   import { createShape, shapeNames, type Shape, type ShapeKind } from './engine/shapes'
+  import { createConnector, withoutShape, type Connector, type Port, type Route } from './engine/connectors'
 
   const toolNames = Object.keys(shapeNames) as ShapeKind[]
   let shapes = $state<Shape[]>([])
   let selectedId = $state<string | null>(null)
   const selected = $derived(shapes.find(shape => shape.id === selectedId))
-  let hand = $state(false)
+  let connectors = $state<Connector[]>([])
+  const selectedLine = $derived(connectors.find(line => line.id === selectedId))
+  let tool = $state<'Select' | 'Pan' | 'Connector'>('Select')
+  let source = $state<Port | null>(null)
+  let route = $state<Route>('straight')
   let inspector = $state<ShapeProperties>()
   let showProperties = $state(false)
   let managerOpen = $state(true)
@@ -20,11 +25,39 @@
   let view = $state(initialViewport())
   let grid = $state(true)
 
+  function select(id: string | null) {
+    selectedId = id
+    source = null
+  }
+
+  function choosePort(port: Port) {
+    if (source) {
+      const line = createConnector(source, port, route)
+      if (line) {
+        connectors.push(line)
+        select(line.id)
+        tool = 'Select'
+        return
+      }
+    }
+    source = port
+  }
+
+  function deleteElement() {
+    if (selected) {
+      connectors = withoutShape(connectors, selected.id)
+      shapes = shapes.filter(shape => shape.id !== selectedId)
+    } else if (selectedLine) {
+      connectors = connectors.filter(line => line.id !== selectedId)
+    }
+    select(null)
+  }
+
   function addShape(kind: ShapeKind) {
     const shape = createShape(kind, canvas.insertionPoint())
     shapes.push(shape)
-    selectedId = shape.id
-    hand = false
+    select(shape.id)
+    tool = 'Select'
   }
 
   function update(shape: Shape) {
@@ -77,13 +110,29 @@
         <Icon name={action as IconName} />
       </button>
     {/each}
-    {#each ['Select', 'Pan'] as mode}
-      <button aria-label={mode} title={mode} aria-pressed={hand === (mode === 'Pan')}
+    {#each (['Select', 'Pan'] as const) as mode}
+      <button aria-label={mode} title={mode} aria-pressed={tool === mode}
         class="cursor-pointer rounded-md p-2 hover:bg-slate-100 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700"
-        onclick={() => hand = mode === 'Pan'}>
+        onclick={() => { tool = mode; source = null }}>
         <Icon name={mode === 'Pan' ? 'hand' : 'pointer'} />
       </button>
     {/each}
+    {#if tool === 'Connector' || selectedLine}
+      <select aria-label="Connector type" class="rounded-md border p-1.5" value={selectedLine?.route ?? route}
+        onchange={event => {
+          const value = event.currentTarget.value as Route
+          if (selectedLine) selectedLine.route = value
+          else route = value
+        }}>
+        <option value="straight">Straight</option>
+        <option value="orthogonal">Orthogonal</option>
+      </select>
+    {/if}
+    {#if selected || selectedLine}
+      <button class="cursor-pointer rounded-md p-2 text-red-600 hover:bg-red-50"
+        aria-label={selected ? 'Delete shape' : 'Delete connector'} title={selected ? 'Delete shape' : 'Delete connector'}
+        onclick={deleteElement}><Icon name="trash" /></button>
+    {/if}
     <button aria-label="Properties" class="p-2 md:hidden" aria-expanded={showProperties}
       onclick={() => showProperties = !showProperties}><Icon name="properties" /></button>
     <button disabled class="ml-auto flex items-center gap-2 rounded-md border px-3 py-1">
@@ -110,11 +159,17 @@
           <Icon name={tool} size={20} />
         </button>
       {/each}
-      <button disabled aria-label="Connector" title="Connector" class="p-2.5"><Icon name="connector" size={20} /></button>
+      <button aria-label="Connector" title="Connector" aria-pressed={tool === 'Connector'}
+        class="cursor-pointer rounded-md p-2.5 hover:bg-indigo-50 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700"
+        onclick={() => {
+          tool = tool === 'Connector' ? 'Select' : 'Connector'
+          select(null)
+        }}><Icon name="connector" size={20} /></button>
     </aside>
     <div class="relative flex min-w-0 flex-1">
-      <Canvas bind:this={canvas} bind:view {grid} {shapes} {selected} {hand}
-        select={id => selectedId = id} {update} {editText} />
+      <Canvas bind:this={canvas} bind:view {grid} {shapes} {selected} hand={tool === 'Pan'}
+        {connectors} {selectedId} connecting={tool === 'Connector'} {source} {choosePort}
+        {select} {update} {editText} />
       <div class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border bg-white p-1 shadow-sm">
         {@render controls()}
       </div>
@@ -122,7 +177,18 @@
     <aside aria-label="Properties" class:hidden={!showProperties}
       class="absolute inset-y-0 right-0 w-52 shrink-0 overflow-auto border-l bg-white md:static md:block lg:w-64">
       <h2><Icon name="properties" /> Properties</h2>
-      {#if selected}
+      {#if tool === 'Connector' || selectedLine}
+        <section class="p-4">
+          <h3 class="font-medium">Connector</h3>
+          <div class="mt-2 text-slate-600">
+            {#if selectedLine}
+              {selectedLine.route === 'straight' ? 'Straight' : 'Orthogonal'} · {selectedLine.from.side} → {selectedLine.to.side}
+            {:else}
+              {source ? 'Choose a port on another shape.' : 'Choose a starting port.'}
+            {/if}
+          </div>
+        </section>
+      {:else if selected}
         <ShapeProperties bind:this={inspector} shape={selected} {update} />
       {:else}
         <section class="space-y-4 p-4">
@@ -141,6 +207,6 @@
 
   <footer class="flex h-8 shrink-0 items-center gap-2 border-t px-4 text-xs text-slate-600">
     <Icon name="device" size={15} /> Local workspace
-    <span class="ml-auto">Drag to pan · Scroll to zoom</span>
+    <span class="ml-auto">{tool === 'Connector' ? 'Click two ports to connect shapes' : 'Drag to pan · Scroll to zoom'}</span>
   </footer>
 </div>

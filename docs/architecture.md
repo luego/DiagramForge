@@ -27,7 +27,21 @@ start of the gesture to avoid accumulating rounding errors. ShapeGraphic
 renders SVG content separately from the selection handles. ShapeProperties
 updates the same model through the inspector.
 
-Vitest checks shape operations, coordinate conversions and server rendering. Playwright starts
+## Connectors
+
+Each connector stores an ID, a route type and two endpoints. An endpoint
+references a shape ID and a side. The functions in src/engine/connectors.ts
+derive world coordinates from the current shape bounds. Orthogonal routes
+use simple axis-aligned bends without obstacle detection.
+
+ConnectorLayer renders arrows behind the shapes and adds a transparent
+stroke for pointer selection. Ports draws the four side midpoints above
+the shapes while the Connector tool is active. Removing a shape filters
+both incoming and outgoing references from the connector list.
+
+## Testing
+
+Vitest checks shape and connector operations, coordinate conversions and server rendering. Playwright starts
 a separate Vite server and checks browser behavior and console errors.
 
 ## Planned boundaries
