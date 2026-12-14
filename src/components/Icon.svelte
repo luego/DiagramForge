@@ -2,6 +2,9 @@
   const paths = {
     panel: 'M3 4h18v16H3z M10 4v16',
     plus: 'M5 12h14M12 5v14',
+    minus: 'M5 12h14',
+    grid: 'M4 4h16v16H4zM4 12h16M12 4v16',
+    reset: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M9 12h6m-3-3v6',
     undo: 'M8 5l-5 5 5 5M3 10h11a6 6 0 0 1 6 6v3',
     redo: 'M16 5l5 5-5 5M21 10H10a6 6 0 0 0-6 6v3',
     pointer: 'M5 3l15 10-7 1-3 7z',

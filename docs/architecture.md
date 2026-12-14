@@ -3,12 +3,18 @@
 Vite serves index.html. The entry point in src/main.ts mounts App.svelte
 and loads Tailwind CSS through the Vite plugin.
 
-App.svelte owns the layout and a single local visibility flag for the diagram
-manager. EmptyWorkspace.svelte renders the preview message and an illustrative
-SVG. Icon.svelte shares local vector icons across controls. The preview has
-no diagram data, persistence or network services.
+App.svelte owns layout, grid visibility and the current viewport. The View
+menu and floating toolbar share ViewControls.svelte. Canvas.svelte handles
+pointer capture and wheel events, measures the SVG and renders its grid.
 
-Vitest renders the shell through Svelte's server renderer. Playwright starts
+The pure functions in src/engine/viewport.ts use canvas-local CSS pixels.
+Each axis follows `screen = world * zoom + offset`. Zoom first converts
+the anchor to world coordinates and then adjusts the offset to keep that
+point fixed. Panning adds screen deltas directly to the offset.
+Reset replaces only the viewport. The grid repeats every 20 world units
+and skips subdivisions at low zoom to keep dots legible.
+
+Vitest checks coordinate conversions and renders the shell on the server. Playwright starts
 a separate Vite server and checks browser behavior and console errors.
 
 ## Planned boundaries

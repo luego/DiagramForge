@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@layer components {
+  .view-controls button {
+    @apply cursor-pointer rounded-md p-1.5 hover:bg-slate-100 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700 disabled:opacity-50;
+  }
+}
+
 @layer base {
   * {
     @apply border-slate-200;

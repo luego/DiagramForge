@@ -3,10 +3,14 @@
 DiagramForge is an offline-first browser editor project for architecture diagrams,
 flowcharts and process maps.
 
-**H0 delivers the application shell.** Open the local app and use the panel
-button to collapse or expand the diagram manager. The menu, document strip,
-toolbox and inspector preview the planned editing workspace. Editing, saving
-and exporting are unavailable at this stage.
+**H1 delivers an interactive SVG canvas.** Drag the canvas with the left or
+middle mouse button to pan. Scroll to zoom around the pointer. The buttons
+below the canvas and in View zoom around the center from 10% to 800%.
+Reset view returns to the origin at 100% and preserves grid visibility.
+Toggle the dot grid from the controls or the Properties panel.
+
+The viewport lasts until reload. Shape editing, document management,
+saving and exporting are unavailable at this stage.
 
 ## Run locally
 

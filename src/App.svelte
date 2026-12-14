@@ -1,5 +1,7 @@
 <script lang="ts">
-  import EmptyWorkspace from './components/EmptyWorkspace.svelte'
+  import Canvas from './features/canvas/Canvas.svelte'
+  import ViewControls from './features/canvas/ViewControls.svelte'
+  import { initialViewport } from './engine/viewport'
   import Icon, { type IconName } from './components/Icon.svelte'
 
   const tools = {
@@ -8,7 +10,18 @@
   } satisfies Partial<Record<IconName, string>>
   const toolNames = Object.keys(tools) as (keyof typeof tools)[]
   let managerOpen = $state(true)
+  let canvas: Canvas
+  let view = $state(initialViewport())
+  let grid = $state(true)
+
+  function reset() {
+    view = initialViewport()
+  }
 </script>
+
+{#snippet controls()}
+  <ViewControls zoom={view.zoom} bind:grid changeZoom={factor => canvas.zoomFromCenter(factor)} {reset} />
+{/snippet}
 
 <div class="flex h-dvh min-h-96 flex-col">
   <header class="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:gap-5 sm:px-4">
@@ -17,9 +30,13 @@
       DiagramForge
     </div>
     <nav class="flex gap-3 border-l pl-2 sm:pl-5" aria-label="Application">
-      {#each ['File', 'Edit', 'View'] as label}
+      {#each ['File', 'Edit'] as label}
         <button disabled>{label}</button>
       {/each}
+      <button class="cursor-pointer" popovertarget="view-menu">View</button>
+      <div id="view-menu" popover="auto" class="absolute top-12 left-[min(16rem,100vw-14rem)] m-0 rounded-lg border bg-white p-1 shadow-lg">
+        {@render controls()}
+      </div>
     </nav>
     <span class="ml-auto hidden rounded bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 sm:block">Preview</span>
   </header>
@@ -31,11 +48,12 @@
       <Icon name="panel" />
     </button>
     <div class="mx-2 h-5 border-l"></div>
-    {#each ['undo', 'redo', 'pointer', 'hand'] as action}
+    {#each ['undo', 'redo', 'pointer'] as action}
       <button disabled aria-label={action} class="p-2">
         <Icon name={action as IconName} />
       </button>
     {/each}
+    <span title="Pan active" class="rounded-md bg-indigo-50 p-2 text-indigo-700"><Icon name="hand" /></span>
     <button disabled class="ml-auto flex items-center gap-2 rounded-md border px-3 py-1">
       <Icon name="export" size={16} /> Export
     </button>
@@ -60,15 +78,29 @@
         </button>
       {/each}
     </aside>
-    <EmptyWorkspace />
+    <div class="relative flex min-w-0 flex-1">
+      <Canvas bind:this={canvas} bind:view {grid} />
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border bg-white p-1 shadow-sm">
+        {@render controls()}
+      </div>
+    </div>
     <aside aria-label="Properties" class="hidden w-52 shrink-0 border-l md:block lg:w-64">
       <h2><Icon name="properties" /> Properties</h2>
-      <p>No selection</p>
+      <section class="space-y-4 p-4">
+        <h3 class="font-medium">Canvas</h3>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" bind:checked={grid} class="accent-indigo-600" /> Show grid
+        </label>
+        <div class="flex justify-between text-slate-600 tabular-nums">
+          <span>X {Math.round(view.x)}</span>
+          <span>Y {Math.round(view.y)}</span>
+        </div>
+      </section>
     </aside>
   </div>
 
   <footer class="flex h-8 shrink-0 items-center gap-2 border-t px-4 text-xs text-slate-600">
     <Icon name="device" size={15} /> Local workspace
-    <span class="ml-auto">0 diagrams</span>
+    <span class="ml-auto">Drag to pan · Scroll to zoom</span>
   </footer>
 </div>

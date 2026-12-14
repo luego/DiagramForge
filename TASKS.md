@@ -13,9 +13,16 @@
 Verified with Node.js 24.19.0 and npm 12.1.0 on Windows. Chromium opened
 the shell without console errors. Linux has not been tested.
 
+## H1 — Interactive canvas
+
+- [x] Render an unbounded SVG canvas with a toggleable grid.
+- [x] Pan by dragging and zoom around the pointer with the mouse wheel.
+- [x] Provide center-based zoom buttons and reset view.
+- [x] Test screen and world coordinates, zoom limits and pointer interactions.
+- [x] Verify types, production build, 11 Vitest tests and 4 Chromium tests on Windows.
+
 ## Pending explicit instruction
 
-- [ ] H1 — Interactive canvas
 - [ ] H2 — Shape editing
 - [ ] H3 — Connectors
 - [ ] H4 — Editing operations

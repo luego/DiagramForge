@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   use: { baseURL, browserName: 'chromium' },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock',
     url: baseURL,
   },
 })

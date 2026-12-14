@@ -9,7 +9,7 @@ test('the shell opens locally and toggles the diagram manager', async ({ page })
 
   await page.goto('/')
   await expect(page).toHaveTitle('DiagramForge')
-  await expect(page.getByRole('heading', { name: 'No diagram open' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Diagram canvas' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'New diagram' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Export' })).toBeDisabled()
 
