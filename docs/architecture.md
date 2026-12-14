@@ -14,7 +14,20 @@ point fixed. Panning adds screen deltas directly to the offset.
 Reset replaces only the viewport. The grid repeats every 20 world units
 and skips subdivisions at low zoom to keep dots legible.
 
-Vitest checks coordinate conversions and renders the shell on the server. Playwright starts
+## Shape editing
+
+App.svelte holds the in-memory shape list and one selected ID. Each shape
+is a plain serializable value with a world-space bounding box, text and
+style. The operations in src/engine/shapes.ts return new values. Resizing
+keeps the opposite corner fixed and enforces a 20-unit minimum per axis.
+
+Canvas.svelte captures the pointer and converts movement from CSS pixels
+to world units using the current zoom. Every move uses the shape at the
+start of the gesture to avoid accumulating rounding errors. ShapeGraphic
+renders SVG content separately from the selection handles. ShapeProperties
+updates the same model through the inspector.
+
+Vitest checks shape operations, coordinate conversions and server rendering. Playwright starts
 a separate Vite server and checks browser behavior and console errors.
 
 ## Planned boundaries

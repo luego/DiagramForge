@@ -21,9 +21,16 @@ the shell without console errors. Linux has not been tested.
 - [x] Test screen and world coordinates, zoom limits and pointer interactions.
 - [x] Verify types, production build, 11 Vitest tests and 4 Chromium tests on Windows.
 
+## H2 — Shape editing
+
+- [x] Create rectangles, rounded rectangles, ellipses, diamonds and text labels.
+- [x] Select, move and resize individual shapes in world coordinates.
+- [x] Edit text, position, size, fill, stroke and stroke width.
+- [x] Test serialization, resize limits and editing at different zoom levels.
+- [x] Verify types, production build, 21 Vitest tests and 8 Chromium tests on Windows.
+
 ## Pending explicit instruction
 
-- [ ] H2 — Shape editing
 - [ ] H3 — Connectors
 - [ ] H4 — Editing operations
 - [ ] H5 — Multiple diagrams and local persistence

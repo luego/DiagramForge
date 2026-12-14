@@ -3,14 +3,25 @@
 DiagramForge is an offline-first browser editor project for architecture diagrams,
 flowcharts and process maps.
 
-**H1 delivers an interactive SVG canvas.** Drag the canvas with the left or
+**H2 supports editing individual shapes on an interactive SVG canvas.**
+Choose a rectangle, rounded rectangle, ellipse, diamond or text label in
+the left toolbox. The new shape appears near the center of the view.
+
+- Drag a shape to move it. Drag a corner to resize it.
+- Double-click a shape to edit its single-line text in Properties.
+- Use Properties for exact coordinates, dimensions, fill, stroke and
+  stroke width. On a text label these colors apply to the letters.
+- Click the background to deselect. Choose Pan to move the view over
+  shapes and Select to resume editing.
+
+Drag the background with the left or
 middle mouse button to pan. Scroll to zoom around the pointer. The buttons
 below the canvas and in View zoom around the center from 10% to 800%.
 Reset view returns to the origin at 100% and preserves grid visibility.
 Toggle the dot grid from the controls or the Properties panel.
 
-The viewport lasts until reload. Shape editing, document management,
-saving and exporting are unavailable at this stage.
+Shapes and viewport state last until reload. Connectors, deletion, undo,
+document management, saving and exporting are unavailable at this stage.
 
 ## Run locally
 

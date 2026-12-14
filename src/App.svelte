@@ -1,18 +1,42 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import Canvas from './features/canvas/Canvas.svelte'
   import ViewControls from './features/canvas/ViewControls.svelte'
   import { initialViewport } from './engine/viewport'
   import Icon, { type IconName } from './components/Icon.svelte'
 
-  const tools = {
-    rectangle: 'Rectangle', rounded: 'Rounded rectangle', ellipse: 'Ellipse',
-    diamond: 'Diamond', text: 'Text', connector: 'Connector',
-  } satisfies Partial<Record<IconName, string>>
-  const toolNames = Object.keys(tools) as (keyof typeof tools)[]
+  import ShapeProperties from './features/shapes/ShapeProperties.svelte'
+  import { createShape, shapeNames, type Shape, type ShapeKind } from './engine/shapes'
+
+  const toolNames = Object.keys(shapeNames) as ShapeKind[]
+  let shapes = $state<Shape[]>([])
+  let selectedId = $state<string | null>(null)
+  const selected = $derived(shapes.find(shape => shape.id === selectedId))
+  let hand = $state(false)
+  let inspector = $state<ShapeProperties>()
+  let showProperties = $state(false)
   let managerOpen = $state(true)
   let canvas: Canvas
   let view = $state(initialViewport())
   let grid = $state(true)
+
+  function addShape(kind: ShapeKind) {
+    const shape = createShape(kind, canvas.insertionPoint())
+    shapes.push(shape)
+    selectedId = shape.id
+    hand = false
+  }
+
+  function update(shape: Shape) {
+    const index = shapes.findIndex(item => item.id === shape.id)
+    if (index >= 0) shapes[index] = shape
+  }
+
+  async function editText() {
+    showProperties = true
+    await tick()
+    inspector?.editText()
+  }
 
   function reset() {
     view = initialViewport()
@@ -48,12 +72,20 @@
       <Icon name="panel" />
     </button>
     <div class="mx-2 h-5 border-l"></div>
-    {#each ['undo', 'redo', 'pointer'] as action}
+    {#each ['undo', 'redo'] as action}
       <button disabled aria-label={action} class="p-2">
         <Icon name={action as IconName} />
       </button>
     {/each}
-    <span title="Pan active" class="rounded-md bg-indigo-50 p-2 text-indigo-700"><Icon name="hand" /></span>
+    {#each ['Select', 'Pan'] as mode}
+      <button aria-label={mode} title={mode} aria-pressed={hand === (mode === 'Pan')}
+        class="cursor-pointer rounded-md p-2 hover:bg-slate-100 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700"
+        onclick={() => hand = mode === 'Pan'}>
+        <Icon name={mode === 'Pan' ? 'hand' : 'pointer'} />
+      </button>
+    {/each}
+    <button aria-label="Properties" class="p-2 md:hidden" aria-expanded={showProperties}
+      onclick={() => showProperties = !showProperties}><Icon name="properties" /></button>
     <button disabled class="ml-auto flex items-center gap-2 rounded-md border px-3 py-1">
       <Icon name="export" size={16} /> Export
     </button>
@@ -64,7 +96,7 @@
     <button disabled aria-label="New diagram"><Icon name="plus" /></button>
   </nav>
 
-  <div class="flex min-h-0 flex-1 flex-wrap sm:flex-nowrap">
+  <div class="relative flex min-h-0 flex-1 flex-wrap sm:flex-nowrap">
     {#if managerOpen}
       <aside aria-label="Diagram manager" class="flex h-12 w-full shrink-0 items-center border-b sm:block sm:h-auto sm:w-48 sm:border-r sm:border-b-0 lg:w-56">
         <h2><Icon name="folder" /> Diagrams</h2>
@@ -73,29 +105,37 @@
     {/if}
     <aside aria-label="Shapes" class="flex w-14 shrink-0 flex-col items-center gap-1 overflow-auto border-r py-3">
       {#each toolNames as tool}
-        <button disabled aria-label={tools[tool]} title={tools[tool]} class="p-2.5">
+        <button aria-label={shapeNames[tool]} title={shapeNames[tool]} onclick={() => addShape(tool)}
+          class="cursor-pointer rounded-md p-2.5 hover:bg-indigo-50 hover:text-indigo-700">
           <Icon name={tool} size={20} />
         </button>
       {/each}
+      <button disabled aria-label="Connector" title="Connector" class="p-2.5"><Icon name="connector" size={20} /></button>
     </aside>
     <div class="relative flex min-w-0 flex-1">
-      <Canvas bind:this={canvas} bind:view {grid} />
+      <Canvas bind:this={canvas} bind:view {grid} {shapes} {selected} {hand}
+        select={id => selectedId = id} {update} {editText} />
       <div class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border bg-white p-1 shadow-sm">
         {@render controls()}
       </div>
     </div>
-    <aside aria-label="Properties" class="hidden w-52 shrink-0 border-l md:block lg:w-64">
+    <aside aria-label="Properties" class:hidden={!showProperties}
+      class="absolute inset-y-0 right-0 w-52 shrink-0 overflow-auto border-l bg-white md:static md:block lg:w-64">
       <h2><Icon name="properties" /> Properties</h2>
-      <section class="space-y-4 p-4">
-        <h3 class="font-medium">Canvas</h3>
-        <label class="flex items-center gap-2">
-          <input type="checkbox" bind:checked={grid} class="accent-indigo-600" /> Show grid
-        </label>
-        <div class="flex justify-between text-slate-600 tabular-nums">
-          <span>X {Math.round(view.x)}</span>
-          <span>Y {Math.round(view.y)}</span>
-        </div>
-      </section>
+      {#if selected}
+        <ShapeProperties bind:this={inspector} shape={selected} {update} />
+      {:else}
+        <section class="space-y-4 p-4">
+          <h3 class="font-medium">Canvas</h3>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" bind:checked={grid} class="accent-indigo-600" /> Show grid
+          </label>
+          <div class="flex justify-between text-slate-600 tabular-nums">
+            <span>X {Math.round(view.x)}</span>
+            <span>Y {Math.round(view.y)}</span>
+          </div>
+        </section>
+      {/if}
     </aside>
   </div>
 
