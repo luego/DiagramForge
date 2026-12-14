@@ -4,6 +4,7 @@ import { drag } from './drag'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Create Diagram' }).click()
 })
 
 test('creates each type and switches back to canvas settings on deselection', async ({ page }) => {

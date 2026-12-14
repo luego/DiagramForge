@@ -1,5 +1,7 @@
 <script module lang="ts">
   const paths = {
+    close: 'M5 5l14 14M19 5 5 19',
+    diagram: 'M3 3h7v6H3zM14 15h7v6h-7zM6 9v9h8',
     trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
     panel: 'M3 4h18v16H3z M10 4v16',
     plus: 'M5 12h14M12 5v14',

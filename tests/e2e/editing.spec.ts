@@ -8,6 +8,7 @@ async function edit(page: Page, label: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Create Diagram' }).click()
   await page.getByRole('button', { name: 'Rectangle', exact: true }).click()
   await drag(page, page.locator('[data-shape="rectangle"]'), -190, 0)
   await page.getByRole('button', { name: 'Ellipse' }).click()

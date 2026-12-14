@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function openCanvas(page: Page) {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Create Diagram' }).click()
   const canvas = page.getByRole('img', { name: 'Diagram canvas' })
   await expect(canvas).toBeVisible()
   const bounds = await canvas.evaluate(element => element.getBoundingClientRect().toJSON())

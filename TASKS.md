@@ -47,8 +47,16 @@ the shell without console errors. Linux has not been tested.
 - [x] Test isolated histories in memory. Multi-document UI testing belongs to H5.
 - [x] Verify types, production build, 34 Vitest tests and 15 Chromium tests on Windows.
 
+## H5 — Multiple diagrams and local persistence
+
+- [x] Create, open, rename, duplicate and confirm deletion of diagrams.
+- [x] Switch tabs and reopen closed diagrams from the manager or File menu.
+- [x] Isolate diagram data, settings, viewports and session histories.
+- [x] Autosave to IndexedDB and restore the workspace, open tabs and active ID.
+- [x] Show storage errors and verify the empty workspace after deleting the last diagram.
+- [x] Verify types, production build, 38 Vitest tests and 19 Chromium tests on Windows.
+
 ## Pending explicit instruction
 
-- [ ] H5 — Multiple diagrams and local persistence
 - [ ] H6 — Import and export
 - [ ] H7 — Testing and demonstration

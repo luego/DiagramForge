@@ -3,7 +3,27 @@
 DiagramForge is an offline-first browser editor project for architecture diagrams,
 flowcharts and process maps.
 
-**H4 adds multi-selection, editing commands, snapping and undo history.**
+**H5 supports multiple diagrams with local autosave.**
+
+## Manage diagrams
+
+- Choose **Create Diagram**, the **+** tab button or **File → New Diagram**.
+- Use **File** to rename, duplicate or delete the active diagram. A copy
+  starts with its own ID and empty history. Deletion requires confirmation.
+- Switch using the document tabs or the diagram manager. Closing a tab
+  keeps its diagram. Reopen it from the manager or **File → Open Diagram**.
+- Wait for **Saved locally** before leaving. IndexedDB stores the diagrams,
+  open tabs, active diagram, viewport and canvas settings in this browser.
+  Undo and redo survive tab switches and reopening during the same session.
+  Reloading starts fresh histories.
+
+Use the same browser profile, host and port to return to the workspace.
+Clearing site data removes the diagrams. If local storage is unavailable,
+the app warns you and edits remain in memory only. Use one browser window
+at a time because simultaneous sessions do not synchronize.
+
+## Draw shapes
+
 Choose a rectangle, rounded rectangle, ellipse, diamond or text label in
 the left toolbox. The new shape appears near the center of the view.
 
@@ -53,8 +73,8 @@ ports and overlaps the original.
 
 **Edit → Clear Canvas** asks for confirmation and removes all shapes and
 arrows in one undoable step. Zoom, pan, grid visibility and snapping stay
-unchanged. Content and history last until reload. Document management,
-saving and exporting are unavailable at this stage.
+unchanged. Other diagrams are unaffected. File import and export are
+unavailable at this stage.
 
 ## Run locally
 

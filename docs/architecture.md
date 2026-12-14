@@ -3,7 +3,7 @@
 Vite serves index.html. The entry point in src/main.ts mounts App.svelte
 and loads Tailwind CSS through the Vite plugin.
 
-App.svelte owns layout, grid visibility and the current viewport. The View
+App.svelte owns the layout and binds the editor to the active diagram. The View
 menu and floating toolbar share ViewControls.svelte. Canvas.svelte handles
 pointer capture and wheel events, measures the SVG and renders its grid.
 
@@ -54,15 +54,27 @@ edit invalidates redo. Selection changes alone do not add history entries.
 Clear replaces only the active content after confirmation. Viewport and
 canvas settings live outside the history.
 
+## Workspace and persistence
+
+The workspace model in src/features/workspace/workspace.ts keeps the
+document list separate from the ordered open tab IDs and active ID.
+Each diagram has a UUID, name, schema version, creation and modification
+timestamps, view, grid and snap settings, and its own editing history.
+Closing a tab removes its ID from the tab list. Duplicating a document
+clones its current data and creates a new history with no shared elements.
+Shape and connector IDs are local to the document.
+
+WorkspaceSession coordinates the File menu, tabs, manager and editor.
+The canvas is keyed by document ID to isolate pointer gestures. Loading
+finishes before document actions are enabled. Each persistent change
+writes one workspace snapshot in an IndexedDB transaction. A revision
+counter keeps older completions from marking newer edits as saved.
+Only the current shapes and connectors are stored alongside the document
+metadata. Selection and history stay in memory. Storage failures leave
+the editor usable with a visible warning.
+
 ## Testing
 
-Vitest checks shape and connector operations, coordinate conversions and server rendering. Playwright starts
-a separate Vite server and checks browser behavior and console errors.
-
-## Planned boundaries
-
-Add modules when their milestone begins. Keep coordinate math, diagram
-operations and editing history in framework-independent TypeScript. The
-workspace will manage document identity and open tabs. Each document will
-own its diagram data, viewport and session history. IndexedDB and file
-conversion will sit outside the editing logic.
+Vitest checks editor and workspace operations, storage conversion and
+server rendering. Playwright starts a separate Vite server and checks
+browser behavior, IndexedDB restoration, isolation and console errors.
