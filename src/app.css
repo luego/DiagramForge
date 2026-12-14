@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    @apply border-slate-200;
+  }
+
+  body {
+    @apply bg-white font-sans text-[13px] text-slate-900;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed text-slate-500;
+  }
+
+  aside h2 {
+    @apply flex h-12 items-center gap-2 border-b px-4 font-semibold;
+  }
+
+  aside p {
+    @apply p-4 text-slate-500;
+  }
+}

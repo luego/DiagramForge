@@ -1,0 +1,74 @@
+<script lang="ts">
+  import EmptyWorkspace from './components/EmptyWorkspace.svelte'
+  import Icon, { type IconName } from './components/Icon.svelte'
+
+  const tools = {
+    rectangle: 'Rectangle', rounded: 'Rounded rectangle', ellipse: 'Ellipse',
+    diamond: 'Diamond', text: 'Text', connector: 'Connector',
+  } satisfies Partial<Record<IconName, string>>
+  const toolNames = Object.keys(tools) as (keyof typeof tools)[]
+  let managerOpen = $state(true)
+</script>
+
+<div class="flex h-dvh min-h-96 flex-col">
+  <header class="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:gap-5 sm:px-4">
+    <div class="flex items-center gap-2 text-base font-bold tracking-tight">
+      <img src="/mark.svg" width="30" height="30" alt="" />
+      DiagramForge
+    </div>
+    <nav class="flex gap-3 border-l pl-2 sm:pl-5" aria-label="Application">
+      {#each ['File', 'Edit', 'View'] as label}
+        <button disabled>{label}</button>
+      {/each}
+    </nav>
+    <span class="ml-auto hidden rounded bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 sm:block">Preview</span>
+  </header>
+
+  <div class="flex h-11 shrink-0 items-center gap-1 border-b px-3" role="toolbar" aria-label="Editor">
+    <button aria-label="Diagram manager" title="Diagram manager" aria-expanded={managerOpen}
+      class="cursor-pointer rounded-md p-2 hover:bg-slate-100 aria-expanded:bg-indigo-50 aria-expanded:text-indigo-700"
+      onclick={() => managerOpen = !managerOpen}>
+      <Icon name="panel" />
+    </button>
+    <div class="mx-2 h-5 border-l"></div>
+    {#each ['undo', 'redo', 'pointer', 'hand'] as action}
+      <button disabled aria-label={action} class="p-2">
+        <Icon name={action as IconName} />
+      </button>
+    {/each}
+    <button disabled class="ml-auto flex items-center gap-2 rounded-md border px-3 py-1">
+      <Icon name="export" size={16} /> Export
+    </button>
+  </div>
+
+  <nav aria-label="Document tabs" class="flex h-10 shrink-0 items-center gap-4 border-b bg-slate-50 px-5 text-xs text-slate-500">
+    No open tabs
+    <button disabled aria-label="New diagram"><Icon name="plus" /></button>
+  </nav>
+
+  <div class="flex min-h-0 flex-1 flex-wrap sm:flex-nowrap">
+    {#if managerOpen}
+      <aside aria-label="Diagram manager" class="flex h-12 w-full shrink-0 items-center border-b sm:block sm:h-auto sm:w-48 sm:border-r sm:border-b-0 lg:w-56">
+        <h2><Icon name="folder" /> Diagrams</h2>
+        <p>No saved diagrams</p>
+      </aside>
+    {/if}
+    <aside aria-label="Shapes" class="flex w-14 shrink-0 flex-col items-center gap-1 overflow-auto border-r py-3">
+      {#each toolNames as tool}
+        <button disabled aria-label={tools[tool]} title={tools[tool]} class="p-2.5">
+          <Icon name={tool} size={20} />
+        </button>
+      {/each}
+    </aside>
+    <EmptyWorkspace />
+    <aside aria-label="Properties" class="hidden w-52 shrink-0 border-l md:block lg:w-64">
+      <h2><Icon name="properties" /> Properties</h2>
+      <p>No selection</p>
+    </aside>
+  </div>
+
+  <footer class="flex h-8 shrink-0 items-center gap-2 border-t px-4 text-xs text-slate-600">
+    <Icon name="device" size={15} /> Local workspace
+    <span class="ml-auto">0 diagrams</span>
+  </footer>
+</div>
