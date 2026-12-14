@@ -1,14 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { drag } from './drag'
+import { fileMenu as file } from './fileMenu'
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Document tabs' })
 const manager = (page: Page) => page.getByRole('complementary', { name: 'Diagram manager' })
 const tab = (page: Page, name: string) => tabs(page).getByRole('button', { name, exact: true })
-
-async function file(page: Page, name: string) {
-  await page.getByRole('button', { name: 'File', exact: true }).click()
-  await page.locator('#file-menu').getByRole('button', { name }).click()
-}
 
 async function rename(page: Page, name: string) {
   await file(page, 'Rename Diagram')

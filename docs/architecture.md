@@ -73,8 +73,24 @@ Only the current shapes and connectors are stored alongside the document
 metadata. Selection and history stay in memory. Storage failures leave
 the editor usable with a visible warning.
 
+## Diagram files
+
+The JSON format uses the same versioned data as a stored diagram.
+The parser in src/features/files/diagramJson.ts reads known fields, checks
+geometry, colors, metadata, unique element IDs and port references, and
+rejects invalid input before inserting a document. The workspace assigns
+a new document ID while retaining the imported element IDs and dates.
+
+DiagramImage renders the shared ShapeGraphic and ConnectorLayer components
+in a temporary SVG without interaction targets. Browser geometry bounds
+include text and connector segments independently of the active viewport.
+The exporter allows for stroke and arrow extents, adds the requested
+padding and optional background, then serializes the SVG. PNG generation
+decodes the same SVG into a local canvas and releases its object URL.
+
 ## Testing
 
 Vitest checks editor and workspace operations, storage conversion and
 server rendering. Playwright starts a separate Vite server and checks
-browser behavior, IndexedDB restoration, isolation and console errors.
+browser behavior, IndexedDB restoration, isolation, actual file downloads,
+decoded image pixels and console errors.

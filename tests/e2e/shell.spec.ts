@@ -12,7 +12,7 @@ test('the shell opens locally and toggles the diagram manager', async ({ page })
   await page.getByRole('button', { name: 'Create Diagram' }).click()
   await expect(page.getByRole('img', { name: 'Diagram canvas' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'New diagram' })).toBeEnabled()
-  await expect(page.getByRole('button', { name: 'Export' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Export' })).toBeEnabled()
 
   const toggle = page.getByRole('button', { name: 'Diagram manager' })
   const manager = page.getByRole('complementary', { name: 'Diagram manager' })

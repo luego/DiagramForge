@@ -3,7 +3,7 @@
 DiagramForge is an offline-first browser editor project for architecture diagrams,
 flowcharts and process maps.
 
-**H5 supports multiple diagrams with local autosave.**
+**H6 adds JSON import and export, plus SVG and PNG downloads.**
 
 ## Manage diagrams
 
@@ -73,8 +73,24 @@ ports and overlaps the original.
 
 **Edit → Clear Canvas** asks for confirmation and removes all shapes and
 arrows in one undoable step. Zoom, pan, grid visibility and snapping stay
-unchanged. Other diagrams are unaffected. File import and export are
-unavailable at this stage.
+unchanged. Other diagrams are unaffected.
+
+## Import and export
+
+- Choose **File → Export JSON** to save an editable copy of the active
+  diagram, including its viewport and grid settings. Selection and undo
+  history stay in the browser session.
+- Choose **Import JSON** from File or the empty workspace. A valid
+  DiagramForge version 1 file opens in a new tab with a fresh document ID.
+  Existing diagrams remain untouched. Name collisions receive a suffix.
+- Choose **Export** in the toolbar or **File → Export SVG** or **Export PNG**.
+  Set the padding in pixels and leave the background transparent or choose
+  a solid color. Both formats include the complete diagram, including
+  offscreen content, without editor controls or grid dots.
+
+Image exports default to 24 pixels of padding. PNG generation is limited
+to 32,767 pixels per side and 64 million pixels total to bound memory use.
+SVG is available for larger diagrams.
 
 ## Run locally
 

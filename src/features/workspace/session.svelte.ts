@@ -1,7 +1,7 @@
 import { loadWorkspace, openDatabase, saveWorkspace } from '../persistence/indexedDB'
 import {
   activeDiagram, addDiagram, closeTab, deleteDiagram, emptyWorkspace, hasStoredChanges, openDiagram,
-  updateActive, type DiagramChange, type Workspace,
+  insertDiagram, updateActive, type DiagramChange, type StoredDiagram, type Workspace,
 } from './workspace'
 
 export class WorkspaceSession {
@@ -34,6 +34,7 @@ export class WorkspaceSession {
   }
 
   create() { this.set(addDiagram(this.workspace)) }
+  importDiagram(data: StoredDiagram) { this.set(insertDiagram(this.workspace, data)) }
   open(id: string) { this.set(openDiagram(this.workspace, id)) }
   close(id: string) { this.set(closeTab(this.workspace, id)) }
 

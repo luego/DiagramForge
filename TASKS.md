@@ -56,7 +56,14 @@ the shell without console errors. Linux has not been tested.
 - [x] Show storage errors and verify the empty workspace after deleting the last diagram.
 - [x] Verify types, production build, 38 Vitest tests and 19 Chromium tests on Windows.
 
+## H6 — Import and export
+
+- [x] Export versioned JSON and validate imports before creating independent diagrams.
+- [x] Download standalone SVG and PNG images of the full diagram without editor overlays.
+- [x] Support transparent or solid backgrounds, padding and document-based filenames.
+- [x] Check JSON round trips, invalid documents, offscreen content and decoded image pixels.
+- [x] Verify types, production build, 53 Vitest tests and 23 Chromium tests on Windows.
+
 ## Pending explicit instruction
 
-- [ ] H6 — Import and export
 - [ ] H7 — Testing and demonstration

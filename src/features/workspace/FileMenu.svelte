@@ -2,8 +2,13 @@
   import { tick } from 'svelte'
   import type { WorkspaceSession } from './session.svelte'
   import Icon from '../../components/Icon.svelte'
+  import { formats, type Format } from '../files/download'
 
-  let { session }: { session: WorkspaceSession } = $props()
+  let { session, importFile, exportFile }: {
+    session: WorkspaceSession
+    importFile: () => void
+    exportFile: (format: Format) => void
+  } = $props()
   let menu: HTMLDivElement
   let dialog: HTMLDialogElement
   let renaming = $state(false)
@@ -23,6 +28,10 @@
     { label: 'Rename Diagram', run: () => showDialog(true), disabled: !session.active },
     { label: 'Duplicate Diagram', run: () => session.duplicate(), disabled: !session.active },
     { label: 'Delete Diagram', run: () => session.remove(), disabled: !session.active },
+    { label: 'Import JSON', run: importFile, disabled: false },
+    ...formats.map(format => ({
+      label: `Export ${format}`, run: () => exportFile(format), disabled: !session.active,
+    })),
   ])
 </script>
 

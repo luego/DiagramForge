@@ -3,6 +3,8 @@ import { initialViewport, type Viewport } from '../../engine/viewport'
 import type { Shape } from '../../engine/shapes'
 import type { Connector } from '../../engine/connectors'
 
+export const SCHEMA_VERSION = 1
+
 interface Metadata {
   id: string
   name: string
@@ -62,11 +64,15 @@ function uniqueName(workspace: Workspace, base: string): string {
 
 export function addDiagram(workspace: Workspace, original?: Diagram): Workspace {
   const now = new Date().toISOString()
-  const name = uniqueName(workspace, original ? `${original.name} copy` : 'Untitled')
+  const name = original ? `${original.name} copy` : 'Untitled'
   const data = original ? structuredClone(toStored(original)) : {
-    schemaVersion: 1, shapes: [], connectors: [], view: initialViewport(), grid: true, snap: false,
+    schemaVersion: SCHEMA_VERSION, shapes: [], connectors: [], view: initialViewport(), grid: true, snap: false,
   }
-  const doc = restore({ ...data, id: crypto.randomUUID(), name, createdAt: now, updatedAt: now })
+  return insertDiagram(workspace, { ...data, name, createdAt: now, updatedAt: now })
+}
+
+export function insertDiagram(workspace: Workspace, data: Omit<StoredDiagram, 'id'>): Workspace {
+  const doc = restore({ ...data, id: crypto.randomUUID(), name: uniqueName(workspace, data.name) })
   return openDiagram({ ...workspace, documents: [...workspace.documents, doc] }, doc.id)
 }
 

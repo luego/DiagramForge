@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Shape } from '../../engine/shapes'
 
-  let { shape }: { shape: Shape } = $props()
+  let { shape, hitArea = true }: { shape: Shape; hitArea?: boolean } = $props()
   const cx = $derived(shape.width / 2)
   const cy = $derived(shape.height / 2)
   const label = $derived(shape.kind === 'text')
@@ -14,7 +14,9 @@
   {:else if shape.kind === 'diamond'}
     <polygon points="{cx},0 {shape.width},{cy} {cx},{shape.height} 0,{cy}" />
   {:else if label}
-    <rect width={shape.width} height={shape.height} fill="transparent" stroke="none" />
+    {#if hitArea}
+      <rect width={shape.width} height={shape.height} fill="transparent" stroke="none" />
+    {/if}
   {:else}
     <rect width={shape.width} height={shape.height} rx={shape.kind === 'rounded' ? 14 : 0} />
   {/if}
