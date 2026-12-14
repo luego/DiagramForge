@@ -37,9 +37,18 @@ the shell without console errors. Linux has not been tested.
 - [x] Remove incident connectors when deleting a shape.
 - [x] Verify types, production build, 28 Vitest tests and 10 Chromium tests on Windows.
 
+## H4 — Editing operations
+
+- [x] Select multiple elements, select all and move selected shapes together.
+- [x] Duplicate and delete selections with consistent connector references.
+- [x] Add undo, redo, Edit menu commands and keyboard shortcuts.
+- [x] Snap new shapes, dragged groups and resize handles to the grid.
+- [x] Confirm Clear Canvas and support undo without changing canvas settings.
+- [x] Test isolated histories in memory. Multi-document UI testing belongs to H5.
+- [x] Verify types, production build, 34 Vitest tests and 15 Chromium tests on Windows.
+
 ## Pending explicit instruction
 
-- [ ] H4 — Editing operations
 - [ ] H5 — Multiple diagrams and local persistence
 - [ ] H6 — Import and export
 - [ ] H7 — Testing and demonstration

@@ -3,17 +3,21 @@
   import Canvas from './features/canvas/Canvas.svelte'
   import ViewControls from './features/canvas/ViewControls.svelte'
   import { initialViewport } from './engine/viewport'
-  import Icon, { type IconName } from './components/Icon.svelte'
+  import Icon from './components/Icon.svelte'
 
   import ShapeProperties from './features/shapes/ShapeProperties.svelte'
   import { createShape, shapeNames, type Shape, type ShapeKind } from './engine/shapes'
-  import { createConnector, withoutShape, type Connector, type Port, type Route } from './engine/connectors'
+  import { createConnector, type Port, type Route } from './engine/connectors'
+  import { deleteSelection, duplicateSelection, emptyContent, select, selectAll, snapPoint, type Content } from './engine/editing'
+  import { history, record, redo, undo, type History } from './engine/history'
+  import EditMenu from './features/editing/EditMenu.svelte'
 
   const toolNames = Object.keys(shapeNames) as ShapeKind[]
-  let shapes = $state<Shape[]>([])
-  let selectedId = $state<string | null>(null)
+  let edits = $state.raw(history())
+  const content = $derived(edits.current)
+  const { shapes, connectors, selection } = $derived(content)
+  const selectedId = $derived(selection.length === 1 ? selection[0] : null)
   const selected = $derived(shapes.find(shape => shape.id === selectedId))
-  let connectors = $state<Connector[]>([])
   const selectedLine = $derived(connectors.find(line => line.id === selectedId))
   let tool = $state<'Select' | 'Pan' | 'Connector'>('Select')
   let source = $state<Port | null>(null)
@@ -24,19 +28,42 @@
   let canvas: Canvas
   let view = $state(initialViewport())
   let grid = $state(true)
+  let snap = $state(false)
 
-  function select(id: string | null) {
-    selectedId = id
+  function choose(id: string | null, toggle = false) {
+    edits = { ...edits, current: select(content, id, toggle), group: undefined }
     source = null
+  }
+
+  function apply(next: History) {
+    source = null
+    tool = 'Select'
+    edits = next
+  }
+
+  function commit(next: Content, group?: symbol) {
+    apply(record(edits, next, group))
+  }
+
+  function clear() {
+    if (window.confirm('Clear all shapes and connectors from this canvas? You can undo this action.')) {
+      commit(emptyContent())
+    }
+  }
+
+  function changeRoute(value: Route) {
+    if (!selectedLine) {
+      route = value
+      return
+    }
+    commit({ ...content, connectors: connectors.map(line => line === selectedLine ? { ...line, route: value } : line) })
   }
 
   function choosePort(port: Port) {
     if (source) {
       const line = createConnector(source, port, route)
       if (line) {
-        connectors.push(line)
-        select(line.id)
-        tool = 'Select'
+        commit({ ...content, connectors: [...connectors, line], selection: [line.id] })
         return
       }
     }
@@ -44,25 +71,17 @@
   }
 
   function deleteElement() {
-    if (selected) {
-      connectors = withoutShape(connectors, selected.id)
-      shapes = shapes.filter(shape => shape.id !== selectedId)
-    } else if (selectedLine) {
-      connectors = connectors.filter(line => line.id !== selectedId)
-    }
-    select(null)
+    commit(deleteSelection(content))
   }
 
   function addShape(kind: ShapeKind) {
     const shape = createShape(kind, canvas.insertionPoint())
-    shapes.push(shape)
-    select(shape.id)
-    tool = 'Select'
+    if (snap) Object.assign(shape, snapPoint(shape))
+    commit({ ...content, shapes: [...shapes, shape], selection: [shape.id] })
   }
 
-  function update(shape: Shape) {
-    const index = shapes.findIndex(item => item.id === shape.id)
-    if (index >= 0) shapes[index] = shape
+  function update(shape: Shape, group?: symbol) {
+    commit({ ...content, shapes: shapes.map(item => item.id === shape.id ? shape : item) }, group)
   }
 
   async function editText() {
@@ -87,12 +106,18 @@
       DiagramForge
     </div>
     <nav class="flex gap-3 border-l pl-2 sm:pl-5" aria-label="Application">
-      {#each ['File', 'Edit'] as label}
-        <button disabled>{label}</button>
-      {/each}
+      <button disabled>File</button>
+      <EditMenu isDragging={() => canvas.isDragging()} undo={() => apply(undo(edits))} redo={() => apply(redo(edits))}
+        duplicate={() => commit(duplicateSelection(content))} remove={deleteElement}
+        all={() => apply({ ...edits, current: selectAll(content) })} {clear}
+        canUndo={edits.past.length > 0} canRedo={edits.future.length > 0}
+        hasSelection={selection.length > 0} hasContent={shapes.length > 0} />
       <button class="cursor-pointer" popovertarget="view-menu">View</button>
       <div id="view-menu" popover="auto" class="absolute top-12 left-[min(16rem,100vw-14rem)] m-0 rounded-lg border bg-white p-1 shadow-lg">
         {@render controls()}
+        <label class="flex items-center gap-2 border-t p-2">
+          <input type="checkbox" bind:checked={snap} class="accent-indigo-600" /> Snap to Grid
+        </label>
       </div>
     </nav>
     <span class="ml-auto hidden rounded bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 sm:block">Preview</span>
@@ -105,11 +130,10 @@
       <Icon name="panel" />
     </button>
     <div class="mx-2 h-5 border-l"></div>
-    {#each ['undo', 'redo'] as action}
-      <button disabled aria-label={action} class="p-2">
-        <Icon name={action as IconName} />
-      </button>
-    {/each}
+    <button disabled={!edits.past.length} aria-label="Undo" title="Undo" onclick={() => apply(undo(edits))}
+      class="cursor-pointer rounded p-2 enabled:hover:bg-slate-100 disabled:opacity-50"><Icon name="undo" /></button>
+    <button disabled={!edits.future.length} aria-label="Redo" title="Redo" onclick={() => apply(redo(edits))}
+      class="cursor-pointer rounded p-2 enabled:hover:bg-slate-100 disabled:opacity-50"><Icon name="redo" /></button>
     {#each (['Select', 'Pan'] as const) as mode}
       <button aria-label={mode} title={mode} aria-pressed={tool === mode}
         class="cursor-pointer rounded-md p-2 hover:bg-slate-100 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700"
@@ -119,18 +143,15 @@
     {/each}
     {#if tool === 'Connector' || selectedLine}
       <select aria-label="Connector type" class="rounded-md border p-1.5" value={selectedLine?.route ?? route}
-        onchange={event => {
-          const value = event.currentTarget.value as Route
-          if (selectedLine) selectedLine.route = value
-          else route = value
-        }}>
+        onchange={event => changeRoute(event.currentTarget.value as Route)}>
         <option value="straight">Straight</option>
         <option value="orthogonal">Orthogonal</option>
       </select>
     {/if}
-    {#if selected || selectedLine}
+    {#if selection.length}
+      {@const label = selected ? 'Delete shape' : selectedLine ? 'Delete connector' : 'Delete selection'}
       <button class="cursor-pointer rounded-md p-2 text-red-600 hover:bg-red-50"
-        aria-label={selected ? 'Delete shape' : 'Delete connector'} title={selected ? 'Delete shape' : 'Delete connector'}
+        aria-label={label} title={label}
         onclick={deleteElement}><Icon name="trash" /></button>
     {/if}
     <button aria-label="Properties" class="p-2 md:hidden" aria-expanded={showProperties}
@@ -163,13 +184,13 @@
         class="cursor-pointer rounded-md p-2.5 hover:bg-indigo-50 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700"
         onclick={() => {
           tool = tool === 'Connector' ? 'Select' : 'Connector'
-          select(null)
+          choose(null)
         }}><Icon name="connector" size={20} /></button>
     </aside>
     <div class="relative flex min-w-0 flex-1">
       <Canvas bind:this={canvas} bind:view {grid} {shapes} {selected} hand={tool === 'Pan'}
-        {connectors} {selectedId} connecting={tool === 'Connector'} {source} {choosePort}
-        {select} {update} {editText} />
+        {connectors} {selection} {snap} connecting={tool === 'Connector'} {source} {choosePort}
+        select={choose} update={(next, group) => commit({ ...content, shapes: next }, group)} {editText} />
       <div class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg border bg-white p-1 shadow-sm">
         {@render controls()}
       </div>
@@ -190,11 +211,16 @@
         </section>
       {:else if selected}
         <ShapeProperties bind:this={inspector} shape={selected} {update} />
+      {:else if selection.length > 1}
+        <p>{selection.length} elements selected</p>
       {:else}
         <section class="space-y-4 p-4">
           <h3 class="font-medium">Canvas</h3>
           <label class="flex items-center gap-2">
             <input type="checkbox" bind:checked={grid} class="accent-indigo-600" /> Show grid
+          </label>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" bind:checked={snap} class="accent-indigo-600" /> Snap to Grid
           </label>
           <div class="flex justify-between text-slate-600 tabular-nums">
             <span>X {Math.round(view.x)}</span>

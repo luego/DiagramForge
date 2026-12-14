@@ -2,13 +2,13 @@
   import { connectorPoints, type Connector } from '../../engine/connectors'
   import type { Shape } from '../../engine/shapes'
 
-  let { shapes, connectors, selectedId, zoom, interactive, select }: {
+  let { shapes, connectors, selection, zoom, interactive, select }: {
     shapes: Shape[]
     connectors: Connector[]
-    selectedId: string | null
+    selection: string[]
     zoom: number
     interactive: boolean
-    select: (id: string) => void
+    select: (id: string, toggle?: boolean) => void
   } = $props()
 
   const byId = $derived(new Map(shapes.map(shape => [shape.id, shape])))
@@ -28,7 +28,7 @@
   {@const target = byId.get(line.to.shapeId)}
   {#if source && target}
     {@const points = connectorPoints(line, source, target).map(p => `${p.x},${p.y}`).join(' ')}
-    {@const active = selectedId === line.id}
+    {@const active = selection.includes(line.id)}
     <polyline data-route={line.route} {points} fill="none" stroke-linejoin="round"
       stroke={active ? '#5046da' : '#475569'} stroke-width={active ? 3 : 2}
       marker-end={active ? 'url(#arrow-selected)' : 'url(#arrow-normal)'} pointer-events="none" />
@@ -39,12 +39,12 @@
         onpointerdown={event => {
           if (event.button !== 0) return
           event.stopPropagation()
-          select(line.id)
+          select(line.id, event.shiftKey || event.ctrlKey || event.metaKey)
         }}
         onkeydown={event => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault()
-            select(line.id)
+            select(line.id, event.shiftKey || event.ctrlKey || event.metaKey)
           }
         }} />
     {/if}

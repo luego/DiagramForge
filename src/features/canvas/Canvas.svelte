@@ -1,15 +1,17 @@
 <script lang="ts">
   import { pan, screenToWorld, zoomAt, type Point, type Viewport } from '../../engine/viewport'
-  import { corners, moveShape, resizeShape, type Corner, type Shape } from '../../engine/shapes'
+  import { corners, type Corner, type Shape } from '../../engine/shapes'
+  import { dragShapes, GRID_SIZE } from '../../engine/editing'
   import ShapeGraphic from '../shapes/ShapeGraphic.svelte'
   import ConnectorLayer from '../connectors/ConnectorLayer.svelte'
   import Ports from '../connectors/Ports.svelte'
   import type { Connector, Port } from '../../engine/connectors'
 
   let { view = $bindable(), grid, shapes, selected, select, update, editText, hand,
-    connectors, selectedId, connecting, source, choosePort }: {
+    connectors, selection, snap, connecting, source, choosePort }: {
     connectors: Connector[]
-    selectedId: string | null
+    selection: string[]
+    snap: boolean
     connecting: boolean
     source: Port | null
     choosePort: (port: Port) => void
@@ -17,20 +19,24 @@
     grid: boolean
     shapes: Shape[]
     selected: Shape | undefined
-    select: (id: string | null) => void
-    update: (shape: Shape) => void
+    select: (id: string | null, toggle?: boolean) => void
+    update: (shapes: Shape[], group: symbol) => void
     editText: () => void
     hand: boolean
   } = $props()
   let surface: SVGSVGElement
   type Drag = { id: number; start: Point } & (
     { mode: 'pan'; view: Viewport } |
-    { mode: 'shape'; original: Shape; corner?: Corner }
+    { mode: 'shape'; original: Shape; shapes: Shape[]; group: symbol; corner?: Corner; moved: boolean }
   )
   let drag = $state.raw<Drag | null>(null)
 
+  export function isDragging() {
+    return drag !== null
+  }
+
   // Keep a subset of the same world grid visible at low magnification.
-  const spacing = $derived(20 * view.zoom * (view.zoom < 0.125 ? 16 : view.zoom < 0.5 ? 4 : 1))
+  const spacing = $derived(GRID_SIZE * view.zoom * (view.zoom < 0.125 ? 16 : view.zoom < 0.5 ? 4 : 1))
 
   function center() {
     return { x: surface.clientWidth / 2, y: surface.clientHeight / 2 }
@@ -70,11 +76,16 @@
     const target = event.currentTarget as SVGElement
     target.setPointerCapture(id)
     if (event.button === 0 && !hand) {
-      select(shape?.id ?? null)
       if (shape) {
-        drag = { id, start, mode: 'shape', original: shape, corner }
+        if (!corner && (event.shiftKey || event.ctrlKey || event.metaKey)) {
+          select(shape.id, true)
+          return
+        }
+        if (!selection.includes(shape.id)) select(shape.id)
+        drag = { id, start, mode: 'shape', original: shape, shapes, corner, group: Symbol(), moved: false }
         return
       }
+      select(null)
     }
     drag = { id, start, mode: 'pan', view }
   }
@@ -88,11 +99,15 @@
       return
     }
     const delta = { x: x / view.zoom, y: y / view.zoom }
-    update(drag.corner ? resizeShape(drag.original, drag.corner, delta) : moveShape(drag.original, delta))
+    if (!drag.moved && !x && !y) return
+    drag.moved = true
+    update(dragShapes(drag.shapes, selection, drag.original, delta, snap, drag.corner), drag.group)
   }
 
   function stopDrag(event: PointerEvent) {
-    if (event.pointerId === drag?.id) drag = null
+    if (event.pointerId !== drag?.id) return
+    if (drag.mode === 'shape' && !drag.moved && event.type === 'pointerup') select(drag.original.id)
+    drag = null
   }
 </script>
 
@@ -117,15 +132,15 @@
         <path d="M-6 0H6M0 -6V6" transform="scale({1 / view.zoom})"
           stroke="#655bd8" stroke-width="1.5" />
       {/if}
-      <ConnectorLayer {shapes} {connectors} {selectedId} zoom={view.zoom} interactive={!hand && !connecting} {select} />
+      <ConnectorLayer {shapes} {connectors} {selection} zoom={view.zoom} interactive={!hand && !connecting} {select} />
       {#each shapes as shape (shape.id)}
         <g data-shape={shape.kind} class:cursor-move={!hand} role="button" tabindex={connecting ? -1 : 0}
           pointer-events={connecting ? 'none' : 'auto'}
-          aria-label={shape.text || shape.kind} aria-pressed={selected?.id === shape.id}
+          aria-label={shape.text || shape.kind} aria-pressed={selection.includes(shape.id)}
           onkeydown={event => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault()
-              select(shape.id)
+              select(shape.id, event.shiftKey || event.ctrlKey || event.metaKey)
             }
           }}
           onpointerdown={event => startDrag(event, shape)}
@@ -135,6 +150,11 @@
       {/each}
       {#if connecting}
         <Ports {shapes} zoom={view.zoom} {source} choose={choosePort} />
+      {:else if selection.length > 1 && !hand}
+        {#each shapes.filter(shape => selection.includes(shape.id)) as shape (shape.id)}
+          <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height}
+            stroke="#4f46e5" stroke-width={1.5 / view.zoom} fill="none" pointer-events="none" />
+        {/each}
       {:else if selected && !hand}
         {@const size = Math.min(10 / view.zoom, selected.width / 3, selected.height / 3)}
         <g transform="translate({selected.x} {selected.y})" stroke="#4f46e5" stroke-width={1.5 / view.zoom}>

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { MIN_SIZE, shapeNames, type Shape } from '../../engine/shapes'
 
-  let { shape, update }: { shape: Shape; update: (shape: Shape) => void } = $props()
+  let { shape, update }: { shape: Shape; update: (shape: Shape, group?: symbol) => void } = $props()
+  let inputGroup = Symbol()
   let textInput: HTMLInputElement
   const labels = { x: 'X', y: 'Y', width: 'Width', height: 'Height', fill: 'Fill', stroke: 'Stroke' }
 
@@ -31,13 +32,15 @@
   </div>
   <label>Text
     <input bind:this={textInput} type="text" value={shape.text}
-      oninput={event => update({ ...shape, text: event.currentTarget.value })} />
+      onfocus={() => inputGroup = Symbol()}
+      oninput={event => update({ ...shape, text: event.currentTarget.value }, inputGroup)} />
   </label>
   <div class="grid grid-cols-2 gap-3">
     {#each (['fill', 'stroke'] as const) as key}
       <label>{labels[key]}
         <input type="color" value={shape[key]}
-          oninput={event => update({ ...shape, [key]: event.currentTarget.value })} />
+          onfocus={() => inputGroup = Symbol()}
+          oninput={event => update({ ...shape, [key]: event.currentTarget.value }, inputGroup)} />
       </label>
     {/each}
   </div>

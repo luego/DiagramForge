@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { connectorPoints, createConnector, portPosition, sides, withoutShape } from '../../src/engine/connectors'
+import { connectorPoints, createConnector, portPosition, sides, withoutElements } from '../../src/engine/connectors'
 import { createShape, moveShape, resizeShape } from '../../src/engine/shapes'
 
 const a = createShape('rectangle', { x: 0, y: 0 })
@@ -36,6 +36,6 @@ test('deleting a shape removes both incoming and outgoing connections only', () 
   const third = { ...from, shapeId: 'third' }
   const other = createConnector(to, third, 'straight')!
   const lines = [createConnector(from, to, 'straight')!, other, createConnector(third, from, 'orthogonal')!]
-  expect(withoutShape(lines, a.id)).toEqual([other])
+  expect(withoutElements(lines, new Set([a.id]))).toEqual([other])
   expect(lines).toHaveLength(3)
 })

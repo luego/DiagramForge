@@ -22,8 +22,9 @@ export function createConnector(from: Port, to: Port, route: Route): Connector |
   return { id: crypto.randomUUID(), from, to, route }
 }
 
-export function withoutShape(connectors: Connector[], shapeId: string): Connector[] {
-  return connectors.filter(line => line.from.shapeId !== shapeId && line.to.shapeId !== shapeId)
+export function withoutElements(connectors: Connector[], ids: ReadonlySet<string>): Connector[] {
+  return connectors.filter(line =>
+    !ids.has(line.id) && !ids.has(line.from.shapeId) && !ids.has(line.to.shapeId))
 }
 
 const normal: Record<Side, Point> = {

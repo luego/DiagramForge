@@ -16,7 +16,7 @@ and skips subdivisions at low zoom to keep dots legible.
 
 ## Shape editing
 
-App.svelte holds the in-memory shape list and one selected ID. Each shape
+App.svelte reads shapes and selected IDs from the current history entry. Each shape
 is a plain serializable value with a world-space bounding box, text and
 style. The operations in src/engine/shapes.ts return new values. Resizing
 keeps the opposite corner fixed and enforces a 20-unit minimum per axis.
@@ -38,6 +38,21 @@ ConnectorLayer renders arrows behind the shapes and adds a transparent
 stroke for pointer selection. Ports draws the four side midpoints above
 the shapes while the Connector tool is active. Removing a shape filters
 both incoming and outgoing references from the connector list.
+
+## Editing and history
+
+The functions in src/engine/editing.ts return new content values with
+shapes, connectors and selected IDs. Duplicating a selection builds a map
+from original IDs to copy IDs before remapping connector endpoints.
+Dragging applies the same world-space delta to all selected shapes.
+Snapping rounds the dragged anchor or moving corner to the grid.
+
+Each history in src/engine/history.ts has past, current and future content.
+Unchanged objects are shared between entries. A gesture or input session
+uses one symbol to combine live changes into a single undo step. A new
+edit invalidates redo. Selection changes alone do not add history entries.
+Clear replaces only the active content after confirmation. Viewport and
+canvas settings live outside the history.
 
 ## Testing
 

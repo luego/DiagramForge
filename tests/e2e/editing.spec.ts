@@ -1,0 +1,103 @@
+import { expect, test, type Page } from '@playwright/test'
+import { drag } from './drag'
+
+async function edit(page: Page, label: string) {
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await page.locator('#edit-menu').getByRole('button', { name: label }).click()
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Rectangle', exact: true }).click()
+  await drag(page, page.locator('[data-shape="rectangle"]'), -190, 0)
+  await page.getByRole('button', { name: 'Ellipse' }).click()
+})
+
+test('clear requires confirmation and undo restores shapes and arrows with settings intact', async ({ page }) => {
+  await page.getByRole('button', { name: 'Connector', exact: true }).click()
+  await page.getByLabel('Rectangle 1 right port').click()
+  await page.getByLabel('Ellipse 2 left port').click()
+  await page.getByRole('button', { name: 'Zoom in' }).click()
+  await page.getByRole('button', { name: 'Toggle grid' }).click()
+  await page.getByRole('button', { name: 'View', exact: true }).click()
+  await page.locator('#view-menu').getByLabel('Snap to Grid').check()
+  await page.keyboard.press('Escape')
+  page.once('dialog', dialog => dialog.dismiss())
+  await edit(page, 'Clear Canvas')
+  await expect(page.locator('[data-shape]')).toHaveCount(2)
+  await expect(page.locator('[data-route]')).toHaveCount(1)
+  page.once('dialog', dialog => dialog.accept())
+  await edit(page, 'Clear Canvas')
+  await expect(page.locator('[data-shape], [data-route]')).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'Show grid' })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Snap to Grid' })).toBeChecked()
+  await expect(page.getByText('125%', { exact: true }).last()).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.locator('[data-shape]')).toHaveCount(2)
+  await expect(page.locator('[data-route]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect(page.locator('[data-shape], [data-route]')).toHaveCount(0)
+})
+
+test('multi-select, drag, duplicate, select all, delete and navigate history', async ({ page }) => {
+  const rect = page.locator('[data-shape="rectangle"]')
+  await rect.click({ modifiers: ['Shift'] })
+  await expect(page.locator('[data-shape][aria-pressed=true]')).toHaveCount(2)
+  const transforms = () => page.locator('[data-shape] > g').evaluateAll(nodes => nodes.map(n => n.getAttribute('transform')))
+  const start = await transforms()
+  await drag(page, rect, 40, 40)
+  const moved = await transforms()
+  expect(moved[0]).not.toBe(start[0])
+  expect(moved[1]).not.toBe(start[1])
+  await page.keyboard.press('Control+z')
+  expect(await transforms()).toEqual(start)
+  await page.keyboard.press('Control+Shift+z')
+  expect(await transforms()).toEqual(moved)
+  await page.keyboard.press('Control+d')
+  await expect(page.locator('[data-shape]')).toHaveCount(4)
+  await page.keyboard.press('Delete')
+  await expect(page.locator('[data-shape]')).toHaveCount(2)
+  await page.keyboard.press('Control+a')
+  await edit(page, 'Delete Selection')
+  await expect(page.locator('[data-shape]')).toHaveCount(0)
+  await edit(page, 'Undo')
+  await expect(page.locator('[data-shape]')).toHaveCount(2)
+  await page.keyboard.press('Control+y')
+  await expect(page.locator('[data-shape]')).toHaveCount(0)
+})
+
+test('a keyboard command cannot invalidate an active drag', async ({ page }) => {
+  const shape = page.locator('[data-shape="ellipse"]')
+  await shape.hover()
+  await page.mouse.down()
+  await page.keyboard.press('Delete')
+  await expect(shape).toHaveCount(1)
+  await page.mouse.up()
+  await page.keyboard.press('Delete')
+  await expect(shape).toHaveCount(0)
+})
+
+test('text editing keeps native shortcuts and a completed input is one undo step', async ({ page }) => {
+  const text = page.getByRole('textbox', { name: 'Text' })
+  await text.pressSequentially('Gateway')
+  await text.press('Control+a')
+  await text.press('Backspace')
+  await expect(text).toHaveValue('')
+  await text.pressSequentially('Router')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(text).toHaveValue('')
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect(text).toHaveValue('Router')
+})
+
+test('snap aligns movement to world units at a non-default zoom', async ({ page }) => {
+  await page.getByRole('button', { name: 'Zoom in' }).click()
+  await page.getByRole('button', { name: 'View', exact: true }).click()
+  await page.locator('#view-menu').getByLabel('Snap to Grid').check()
+  await page.keyboard.press('Escape')
+  await drag(page, page.locator('[data-shape="ellipse"]'), 51, 24)
+  for (const name of ['X', 'Y']) {
+    const value = await page.getByLabel(name, { exact: true }).inputValue()
+    expect(Number(value) % 20).toBe(0)
+  }
+})

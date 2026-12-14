@@ -3,7 +3,7 @@
 DiagramForge is an offline-first browser editor project for architecture diagrams,
 flowcharts and process maps.
 
-**H3 supports shapes and directed connectors on an interactive SVG canvas.**
+**H4 adds multi-selection, editing commands, snapping and undo history.**
 Choose a rectangle, rounded rectangle, ellipse, diamond or text label in
 the left toolbox. The new shape appears near the center of the view.
 
@@ -31,8 +31,30 @@ Click a line to change its route or use the trash button to delete it.
 Deleting a shape also removes its incoming and outgoing arrows. Orthogonal
 lines use horizontal and vertical segments and may cross shapes.
 
-Changes last until reload. Undo, document management, saving and exporting
-are unavailable at this stage.
+## Edit the canvas
+
+Shift-click or Ctrl-click shapes and arrows to toggle membership in the
+selection. Drag a selected shape to move all selected shapes together.
+Choose **View → Snap to Grid** to align new shapes, dragged positions and
+resize handles to 20-unit intervals. Numeric inspector fields stay exact.
+
+| Edit command | Shortcut |
+| --- | --- |
+| Undo | Ctrl+Z |
+| Redo | Ctrl+Y or Ctrl+Shift+Z |
+| Duplicate Selection | Ctrl+D |
+| Delete Selection | Delete or Backspace |
+| Select All | Ctrl+A |
+
+Command can replace Ctrl. Input fields keep their native editing shortcuts.
+Duplicated shapes move one grid step down and right. Connections between
+copied shapes follow the copies. An arrow copied alone shares its original
+ports and overlaps the original.
+
+**Edit → Clear Canvas** asks for confirmation and removes all shapes and
+arrows in one undoable step. Zoom, pan, grid visibility and snapping stay
+unchanged. Content and history last until reload. Document management,
+saving and exporting are unavailable at this stage.
 
 ## Run locally
 
