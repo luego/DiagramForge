@@ -4,6 +4,8 @@
   import Tabs from './features/workspace/Tabs.svelte'
   import DiagramManager from './features/workspace/DiagramManager.svelte'
   import FileMenu from './features/workspace/FileMenu.svelte'
+  import DemoPicker from './features/demos/DemoPicker.svelte'
+  import { createDemo, demoView, type Example } from './features/demos/diagrams'
   import DiagramFiles from './features/files/DiagramFiles.svelte'
   import Canvas from './features/canvas/Canvas.svelte'
   import ViewControls from './features/canvas/ViewControls.svelte'
@@ -20,6 +22,7 @@
   const toolNames = Object.keys(shapeNames) as ShapeKind[]
   const session = new WorkspaceSession()
   let files: DiagramFiles
+  let demos: DemoPicker
   onMount(() => { void session.load() })
   const active = $derived(session.active)
   const edits = $derived(active?.edits ?? history())
@@ -109,6 +112,15 @@
     inspector?.editText()
   }
 
+  async function openDemo(example: Example) {
+    const diagram = createDemo(example)
+    session.importDiagram(diagram)
+    await tick()
+    if (!canvas) return
+    const { width, height } = canvas.dimensions()
+    session.update({ view: demoView(diagram.shapes, width, height) })
+  }
+
   function reset() {
     session.update({ view: initialViewport() })
   }
@@ -127,6 +139,7 @@
 {/snippet}
 
 <DiagramFiles bind:this={files} {session} />
+<DemoPicker bind:this={demos} choose={openDemo} />
 <div class="flex h-dvh min-h-96 flex-col">
   <header class="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:gap-5 sm:px-4">
     <div class="flex items-center gap-2 text-base font-bold tracking-tight">
@@ -134,7 +147,8 @@
       DiagramForge
     </div>
     <nav class="flex gap-3 border-l pl-2 sm:pl-5" aria-label="Application">
-      <FileMenu {session} importFile={() => files.chooseFile()} exportFile={format => files.openExport(format)} />
+      <FileMenu {session} importFile={() => files.chooseFile()} exportFile={format => files.openExport(format)}
+        openDemo={() => demos.open()} />
       {#if active}
         <EditMenu isDragging={() => canvas?.isDragging() ?? false} undo={() => apply(undo(edits))} redo={() => apply(redo(edits))}
           duplicate={() => commit(duplicateSelection(content))} remove={deleteElement}
@@ -276,8 +290,12 @@
           <p class="text-slate-600">{session.workspace.documents.length ? 'Open a diagram from the manager or the File menu.' : 'Start with a blank canvas.'}</p>
           <button class="mt-2 flex cursor-pointer items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700"
             onclick={() => session.create()}><Icon name="plus" /> Create Diagram</button>
-          <button class="cursor-pointer px-4 py-2 font-medium text-indigo-700 hover:underline"
-            onclick={() => files.chooseFile()}>Import JSON</button>
+          <div class="flex gap-2 text-indigo-700">
+            <button class="cursor-pointer px-3 py-2 font-medium hover:underline"
+              onclick={() => files.chooseFile()}>Import JSON</button>
+            <button class="cursor-pointer px-3 py-2 font-medium hover:underline"
+              onclick={() => demos.open()}>Open Demo</button>
+          </div>
         {/if}
       </main>
     {/if}

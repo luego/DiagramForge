@@ -4,7 +4,8 @@
   import Icon from '../../components/Icon.svelte'
   import { formats, type Format } from '../files/download'
 
-  let { session, importFile, exportFile }: {
+  let { session, importFile, exportFile, openDemo }: {
+    openDemo: () => void
     session: WorkspaceSession
     importFile: () => void
     exportFile: (format: Format) => void
@@ -25,6 +26,7 @@
   const actions = $derived([
     { label: 'New Diagram', run: () => session.create(), disabled: false },
     { label: 'Open Diagram', run: () => showDialog(false), disabled: !session.workspace.documents.length },
+    { label: 'Open Demo', run: openDemo, disabled: false },
     { label: 'Rename Diagram', run: () => showDialog(true), disabled: !session.active },
     { label: 'Duplicate Diagram', run: () => session.duplicate(), disabled: !session.active },
     { label: 'Delete Diagram', run: () => session.remove(), disabled: !session.active },

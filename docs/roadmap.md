@@ -1,5 +1,8 @@
 # Roadmap
 
+The initial MVP milestones H0 through H7 are implemented. The milestone
+checklist records the verification results for each stage.
+
 | Milestone | Deliverable |
 | --- | --- |
 | H0 | Project setup, shell and smoke tests |
@@ -9,7 +12,7 @@
 | H4 | Multiple selection, shortcuts, snapping, undo, redo and confirmed canvas clearing |
 | H5 | Independent diagrams, tabs, document management and IndexedDB autosave |
 | H6 | Validated JSON import and export, SVG and PNG export |
-| H7 | Full test coverage of MVP workflows and four locally generated demo diagrams |
+| H7 | Automated MVP workflow tests and four locally generated demo diagrams |
 
 ## Beyond the MVP
 

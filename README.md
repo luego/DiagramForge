@@ -3,7 +3,24 @@
 DiagramForge is an offline-first browser editor project for architecture diagrams,
 flowcharts and process maps.
 
-**H6 adds JSON import and export, plus SVG and PNG downloads.**
+Create and connect shapes, manage independent diagrams in local storage,
+and download editable JSON or SVG and PNG images. All editing runs locally.
+
+## Try a demo
+
+Choose **Open Demo** in the empty workspace or **File → Open Demo** while
+editing. Each choice generates an editable document locally, fits it to
+the canvas and saves it alongside your other diagrams.
+
+| Example | What to explore |
+| --- | --- |
+| Software architecture | Trace a storefront request from a client through the gateway to the APIs and event queue. |
+| Purchase approval | Follow the decision branches and revise a rejected request. |
+| Database relationships | Follow foreign keys from order items to orders and products. |
+| Release pipeline | Inspect 32 shapes and 36 connections across six delivery paths. |
+
+Open the same example twice to try changes independently. Drag a node,
+undo the move, then export the result using the File menu.
 
 ## Manage diagrams
 
@@ -91,6 +108,17 @@ unchanged. Other diagrams are unaffected.
 Image exports default to 24 pixels of padding. PNG generation is limited
 to 32,767 pixels per side and 64 million pixels total to bound memory use.
 SVG is available for larger diagrams.
+
+## Known limitations
+
+- Offline editing requires the locally served app to be loaded. The browser
+  must allow IndexedDB for changes to survive reloads.
+- Undo history is session-only. Concurrent browser windows can overwrite
+  each other's changes.
+- Routing does not avoid obstacles. Labels are single-line. Table rows
+  and decision labels in the demos are separate editable shapes.
+- Editable imports accept DiagramForge JSON version 1. SVG and PNG are
+  image exports only.
 
 ## Run locally
 

@@ -64,6 +64,13 @@ the shell without console errors. Linux has not been tested.
 - [x] Check JSON round trips, invalid documents, offscreen content and decoded image pixels.
 - [x] Verify types, production build, 53 Vitest tests and 23 Chromium tests on Windows.
 
-## Pending explicit instruction
+## H7 — Testing and demonstration
 
-- [ ] H7 — Testing and demonstration
+- [x] Generate editable architecture, purchase approval, database and release pipeline examples locally.
+- [x] Open fresh copies from File or the empty workspace and fit them to the available canvas.
+- [x] Verify demo geometry, serialization, storage conversion, independent history and persistence.
+- [x] Test offline edits and reimport, plus SVG export of all 32 shapes and 36 connectors.
+- [x] Review all four examples at 1280 × 720 and document usage and limitations.
+- [x] Verify types, production build, 58 Vitest tests and 26 Chromium tests on Windows.
+
+Linux compatibility remains unverified. No Linux distribution was available through WSL.

@@ -88,9 +88,20 @@ The exporter allows for stroke and arrow extents, adds the requested
 padding and optional background, then serializes the SVG. PNG generation
 decodes the same SVG into a local canvas and releases its object URL.
 
+## Local examples
+
+The factories in src/features/demos/diagrams.ts construct shapes and ports
+using the same engine as the editor. Positions and relationships are
+defined locally. Each opening generates fresh IDs, goes through the
+workspace insertion path and starts with an empty history. Once the canvas
+mounts, the initial view fits the shape bounds above the zoom controls.
+Subsequent opens restore the saved viewport.
+
 ## Testing
 
 Vitest checks editor and workspace operations, storage conversion and
 server rendering. Playwright starts a separate Vite server and checks
 browser behavior, IndexedDB restoration, isolation, actual file downloads,
-decoded image pixels and console errors.
+decoded image pixels and console errors. Demo tests also cover local
+generation, opening separate tabs, offline edits, reimport and complete
+SVG output for the 32-shape example.

@@ -35,6 +35,10 @@
     return drag !== null
   }
 
+  export function dimensions() {
+    return { width: surface.clientWidth, height: surface.clientHeight }
+  }
+
   // Keep a subset of the same world grid visible at low magnification.
   const spacing = $derived(GRID_SIZE * view.zoom * (view.zoom < 0.125 ? 16 : view.zoom < 0.5 ? 4 : 1))
 
